@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B6B78">
+<title>GeoOperação Campo · demonstração</title>
+<link rel="manifest" href="campo-manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F5;--card:#FFFFFF;--ink:#13222C;--ink2:#3E4F59;--muted:#51636E;--line:#C9D6DC;--soft:#D6EEF1;--pri:#0B6B78;--pri2:#07525C;--warn:#FFF1C9;--warnline:#E9D48F;--ok:#1F7A4D;--bad:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding:16px 18px 28px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:24px;line-height:1.2}
+h2{margin:0;font-size:17px}
+p{margin:0;line-height:1.45}
+.sub{font-size:14px;color:var(--muted)}
+.step{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.row{display:flex;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.grow{flex:1}
+label{font-size:15px;font-weight:700}
+input,select,textarea{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+textarea{height:110px;padding:10px 12px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid var(--pri);background:var(--pri);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;width:100%}
+.btn.sec{background:#fff;color:var(--pri)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--pri);min-height:44px;width:auto;padding:0 6px}
+.btn:disabled{background:#DCE5E9;border-color:#DCE5E9;color:var(--muted)}
+.top{display:flex;align-items:center;gap:8px}
+.back{width:44px;height:44px;margin-left:-10px;border:0;background:transparent;color:var(--pri);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.act{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+.act b{display:block;font-size:17px}
+.act span{font-size:14px;color:var(--muted)}
+.seg{display:flex;background:#DCE5E9;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink2);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.seg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 2px rgba(19,34,44,.12)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tgrid{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;gap:6px;align-items:center}
+.trow .l{width:28px;font-size:12px;font-weight:700;color:var(--muted)}
+.tb{flex:1;height:44px;border-radius:8px;border:1px solid #9AABB4;font-size:13px;font-weight:700;cursor:pointer;font-family:'JetBrains Mono',monospace}
+.tb.sel{outline:3px solid #E07A1F;outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.banner{display:flex;gap:10px;align-items:center;border-radius:12px;padding:12px 14px;font-size:15px}
+.banner.warn{background:var(--warn);border:1px solid var(--warnline)}
+.banner.ok{background:#DDF1E6;border:1px solid #A9D8BD}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
+.t th,.t td{padding:6px 4px;border-bottom:1px solid #E1E8EC;text-align:left}
+.t th{font-size:12px;color:var(--muted)}
+.t input{height:40px;font-size:15px;padding:0 8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:700}
+.photo{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+.tag.ok{background:#DDF1E6;color:#155C39}
+.tag.wait{background:var(--warn);color:#7A4E0A}
+.tag.lock{background:var(--soft);color:var(--pri2)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.keys button{height:56px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:22px;font-family:'JetBrains Mono',monospace;color:var(--ink);cursor:pointer}
+.pins{display:flex;justify-content:center;gap:18px;padding:8px 0}
+.pins div{width:18px;height:18px;border-radius:50%;border:2px solid var(--pri)}
+.pins div.f{background:var(--pri)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.mic{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--pri);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mic.rec{background:#B3261E;border-color:#B3261E}
+.big-ok{width:88px;height:88px;border-radius:50%;background:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.demo{font-size:12px;text-align:center;color:var(--muted)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hide">
+<script>
+(function(){
+'use strict';
+var KEY='geocampo_demo_v1';
+var ETAPAS=[['perfurado','Perfuração'],['descida','Descida do tirante'],['bainha','Bainha'],['injecao','Injeção de calda'],['protendido','Protensão']];
+var CORES={afazer:['#FFFFFF','#13222C','A fazer'],perfurado:['#E8D9B5','#13222C','Perfurado'],descida:['#C7D2F2','#13222C','Descida'],bainha:['#9BD3DA','#13222C','Bainha'],injecao:['#0B6B78','#FFFFFF','Injeção'],protendido:['#6A4FB3','#FFFFFF','Protendido'],aprovado:['#1F7A4D','#FFFFFF','Aprovado'],reprovado:['#B3261E','#FFFFFF','Reprovado']};
+var PAINEIS=3, LINHAS=2, POR_LINHA=5;
+var EXEC=['Carlos Souza','João Pereira','Antônio Reis'], ENC=['Marcos Lima','Paulo Ramos'];
+var CLIMAS=['Ensolarado','Nublado','Chuvoso'];
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return {v:1,user:null,logged:false,envios:[],fotos:{},status:{},clima:'Ensolarado',semSinal:false,empresa:'Empresa de teste',obra:'Obra 82 (teste)'};}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast('A memória da demonstração encheu. Apague fotos antigas em Configurações.');return false;}}
+var V={tela:S.user?(S.logged?'pin-entrar':'pin-entrar'):'acesso',pin:'',painel:1,tirante:null,servico:'calda',fase:1,rascunho:null,etapaFoto:'perfurado',ultimo:null,detalhe:null,fala:'',gravando:false,tipoBoletim:'calda'};
+if(!S.user)V.tela='acesso';
+
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function online(){return navigator.onLine&&!S.semSinal;}
+function agora(){var d=new Date();return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function tcode(n){return 'T'+String(n).padStart(2,'0');}
+function stKey(p,t){return 'P'+p+'-'+t;}
+function toast(m){var o=document.querySelector('.toast');if(o)o.remove();var d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},3200);}
+function vib(){try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
+var IC={
+back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+cam:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+doc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>',
+mic:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
+pen:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',
+list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M5 19h14"/></svg>',
+gear:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A8B95" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+};
+function topo(titulo,sub,volta){return '<div class="top"><button class="back" data-go="'+(volta||'inicio')+'" aria-label="Voltar">'+IC.back+'</button><div class="grow"><h1>'+esc(titulo)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div></div>';}
+
+/* ---------- seletor de tirante ---------- */
+function corDe(p,t){var s=S.status[stKey(p,t)]||'afazer';if(s==='injecao_proc')return{bg:'linear-gradient(90deg,#9BD3DA 50%,#0B6B78 50%)',fg:'#13222C'};var c=CORES[s]||CORES.afazer;return{bg:c[0],fg:c[1]};}
+function seletor(){
+  var h='<div class="col"><div class="row" style="justify-content:space-between"><h2>Toque no tirante</h2><span class="sub" style="font-weight:700;color:var(--pri)">'+(V.tirante?esc(V.tirante)+' · Painel '+V.painel:'nenhum escolhido')+'</span></div>';
+  h+='<div class="chips" role="group" aria-label="Painel">';for(var p=1;p<=PAINEIS;p++)h+='<button class="chip'+(V.painel===p?' on':'')+'" data-painel="'+p+'">Painel '+p+'</button>';h+='</div>';
+  h+='<div class="card tgrid">';var n=1;
+  for(var l=1;l<=LINHAS;l++){h+='<div class="trow"><div class="l">L'+l+'</div>';for(var i=0;i<POR_LINHA;i++,n++){var c=tcode(n),k=corDe(V.painel,c);h+='<button class="tb'+(V.tirante===c?' sel':'')+'" data-tir="'+c+'" style="background:'+k.bg+';color:'+k.fg+'" aria-label="Tirante '+c+'">'+c+'</button>';}h+='</div>';}
+  h+='<div class="legend">';['afazer','perfurado','descida','bainha','injecao','protendido'].forEach(function(s){h+='<span><i style="background:'+CORES[s][0]+'"></i>'+CORES[s][2]+'</span>';});h+='</div></div></div>';
+  return h;
+}
+function quemFez(r){
+  var h='<div class="col"><h2>Quem fez</h2><label for="exe">Executou</label><select id="exe" data-f="executor">';
+  EXEC.forEach(function(x,i){h+='<option'+(r.executor===x?' selected':'')+'>'+esc(x)+(i===0?'':'')+'</option>';});
+  h+='</select><label for="enc">Encarregado da área</label><select id="enc" data-f="encarregado">';
+  ENC.forEach(function(x){h+='<option'+(r.encarregado===x?' selected':'')+'>'+esc(x)+'</option>';});
+  return h+'</select></div>';
+}
+function novoRascunho(tipo){return {id:uid(),tipo:tipo,executor:EXEC[0],encarregado:ENC[0],dados:{},valvulas:[{n:'1',ab:'',inj:'',cm:''}],estagios:[{e:'',p:'',l:''}],fotoId:null,obs:''};}
+
+/* ---------- telas ---------- */
+var T={};
+T.acesso=function(){
+  return '<div class="row"><div class="ico" style="background:var(--pri);color:#fff">'+IC.doc+'</div><b style="font-size:19px">GeoOperação</b><span class="tag lock">Campo</span></div>'+
+  '<div class="col"><div class="step">PASSO 1 DE 2</div><h1>Primeiro acesso</h1><p class="sub" style="font-size:16px">Use o CPF que a sua empresa cadastrou. Vamos mandar um código para o seu celular.</p></div>'+
+  '<div class="col"><label for="nome">Seu nome</label><input id="nome" autocomplete="name" placeholder="Ex.: Carlos Souza">'+
+  '<label for="func">Função</label><select id="func"><option>Oficial</option><option>Operador</option></select>'+
+  '<label for="cpf">CPF</label><input id="cpf" class="mono" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">'+
+  '<button class="btn sec" data-act="codigo">Receber código</button></div>'+
+  '<div class="col"><label for="cod">Código recebido</label><input id="cod" class="mono" inputmode="numeric" maxlength="6" placeholder="6 números"><p class="sub">Na demonstração o código é <b class="mono">123456</b>.</p></div>'+
+  '<div class="banner" style="background:#fff;border:1px solid var(--line)">'+IC.lock+'<p class="sub">Seu CPF serve só para identificar você na obra. Ele não é a sua senha.</p></div>'+
+  '<button class="btn" data-act="continuar">Continuar</button>';
+};
+T['pin-criar']=function(){return pinTela('PASSO 2 DE 2','Crie seu PIN','4 números. É com eles que você entra todo dia.','acesso');};
+T['pin-entrar']=function(){return pinTela('','Olá, '+(S.user?esc(S.user.nome.split(' ')[0]):''),'Digite seu PIN para entrar.',null);};
+function pinTela(step,tit,txt,volta){
+  var h=(volta?'<div class="top"><button class="back" data-go="'+volta+'" aria-label="Voltar">'+IC.back+'</button></div>':'')+'<div class="col">'+(step?'<div class="step">'+step+'</div>':'')+'<h1>'+tit+'</h1><p class="sub" style="font-size:16px">'+txt+'</p></div><div class="pins" aria-label="'+V.pin.length+' de 4 números">';
+  for(var i=0;i<4;i++)h+='<div class="'+(i<V.pin.length?'f':'')+'"></div>';h+='</div><div class="keys">';
+  '123456789'.split('').forEach(function(n){h+='<button data-key="'+n+'" aria-label="Número '+n+'">'+n+'</button>';});
+  h+='<div></div><button data-key="0" aria-label="Número 0">0</button><button data-key="del" aria-label="Apagar">⌫</button></div>';
+  if(V.tela==='pin-entrar')h+='<button class="btn ghost" data-act="esqueci">Esqueci o PIN</button>';
+  return h;
+}
+T.inicio=function(){
+  var esp=S.envios.filter(function(e){return e.status==='esperando';}).length, hoje=S.envios.length;
+  var h='<div class="row"><div class="ico" style="border-radius:50%;background:var(--pri);color:#fff;font-weight:700">'+esc(S.user.nome.split(' ').map(function(x){return x[0];}).slice(0,2).join('').toUpperCase())+'</div><div class="grow"><b style="font-size:18px">Olá, '+esc(S.user.nome.split(' ')[0])+'</b><div class="sub">'+esc(S.user.funcao)+' · '+esc(S.obra)+'</div></div><button class="mic" data-go="rdo" aria-label="Falar">'+IC.mic.replace('currentColor','#0B6B78')+'</button><button class="back" data-go="config" aria-label="Configurações" style="margin:0">'+IC.gear+'</button></div>';
+  h+=esp?'<div class="banner warn"><div class="dot" style="background:#B7791F"></div><div><b>'+esp+' '+(esp>1?'envios esperando':'envio esperando')+' sinal.</b> Saem sozinhos quando a internet voltar.</div></div>':'<div class="banner ok"><div class="dot" style="background:var(--ok)"></div><div><b>Tudo enviado.</b> '+(online()?'Com sinal.':'Sem sinal agora.')+'</div></div>';
+  h+='<h1 style="font-size:21px">O que você vai fazer?</h1><div class="col" style="gap:10px">';
+  [['foto',IC.cam,'Foto do processo','Já sai com tirante, etapa e data'],['ler',IC.doc,'Ler boletim','Fotografe o papel e confira'],['rdo',IC.mic,'Falar o relatório do dia','Conte o que foi feito, o RDO sai pronto'],['lancar',IC.pen,'Lançar serviço','Perfuração, calda ou protensão'],['envios',IC.list,'Meus envios',hoje+' no total'+(esp?' · '+esp+' esperando sinal':'')]].forEach(function(a){
+    h+='<button class="act" data-go="'+a[0]+'"><div class="ico" style="color:var(--pri)">'+a[1]+'</div><div class="grow"><b>'+a[2]+'</b><span>'+a[3]+'</span></div>'+IC.chev+'</button>';});
+  return h+'</div><p class="demo">Demonstração: os dados ficam só neste celular, nada vai para a obra.</p>';
+};
+T.foto=function(){
+  var h=topo('Foto do processo','Escolha a etapa e o tirante, depois tire a foto')+'<div class="col"><h2>Etapa</h2><div class="chips">';
+  ETAPAS.forEach(function(e){h+='<button class="chip'+(V.etapaFoto===e[0]?' on':'')+'" data-etapa="'+e[0]+'">'+e[1]+'</button>';});
+  h+='</div></div>'+seletor()+'<div class="col"><h2>Clima agora</h2><div class="chips">';
+  CLIMAS.forEach(function(c){h+='<button class="chip'+(S.clima===c?' on':'')+'" data-clima="'+c+'">'+c+'</button>';});
+  return h+'</div></div><button class="btn" data-act="tirar-foto"'+(V.tirante?'':' disabled')+'>'+IC.cam+' Tirar foto</button>'+(V.tirante?'':'<p class="sub" style="text-align:center">Escolha o tirante primeiro.</p>');
+};
+T.lancar=function(){
+  var r=V.rascunho||(V.rascunho=novoRascunho(V.servico));
+  var h=topo('Lançar serviço',esc(S.obra))+'<div class="seg" role="tablist">';
+  [['perfuracao','Perfuração'],['calda','Calda'],['protensao','Protensão']].forEach(function(s){h+='<button role="tab" aria-selected="'+(V.servico===s[0])+'" class="'+(V.servico===s[0]?'on':'')+'" data-serv="'+s[0]+'">'+s[1]+'</button>';});
+  h+='</div>'+seletor();
+  if(V.servico==='perfuracao'){
+    h+='<div class="col"><h2>Dados da perfuração <span class="sub">(todos opcionais)</span></h2>'+campo('Profundidade (m)','prof',r)+campo('Inclinação (°)','incl',r)+campo('Diâmetro do furo (mm)','diam',r)+'</div>';
+  }else if(V.servico==='calda'){
+    h+='<div class="col"><h2>Fase</h2><div class="chips">';for(var f=1;f<=5;f++)h+='<button class="chip'+(V.fase===f?' on':'')+'" data-fase="'+f+'">'+f+'</button>';
+    h+='</div></div><div class="col"><h2>Válvulas <span class="sub">(digite o que tiver)</span></h2><div class="card" style="padding:8px 10px"><table class="t"><thead><tr><th style="width:18%">Válv.</th><th>Pressão abertura</th><th>Pressão injeção</th><th style="width:18%">cm</th></tr></thead><tbody>';
+    r.valvulas.forEach(function(v,i){h+='<tr><td><input class="mono" inputmode="numeric" aria-label="Válvula" data-v="'+i+'" data-k="n" value="'+esc(v.n)+'"></td><td><input class="mono" inputmode="decimal" aria-label="Pressão de abertura" data-v="'+i+'" data-k="ab" value="'+esc(v.ab)+'"></td><td><input class="mono" inputmode="decimal" aria-label="Pressão de injeção" data-v="'+i+'" data-k="inj" value="'+esc(v.inj)+'"></td><td><input class="mono" inputmode="decimal" aria-label="cm" data-v="'+i+'" data-k="cm" value="'+esc(v.cm)+'"></td></tr>';});
+    h+='</tbody></table><button class="btn ghost" data-act="mais-valvula">+ Mais uma válvula</button></div></div>';
+  }else{
+    h+='<div class="col"><h2>Tipo de teste</h2><div class="chips">';['Tipo A','Tipo B','Qualificação','Fluência'].forEach(function(t){h+='<button class="chip'+(r.dados.teste===t?' on':'')+'" data-teste="'+t+'">'+t+'</button>';});
+    h+='</div></div><div class="col"><h2>Leituras <span class="sub">(digite o que tiver)</span></h2><div class="card" style="padding:8px 10px"><table class="t"><thead><tr><th>Estágio</th><th>Pressão</th><th>Leitura (mm)</th></tr></thead><tbody>';
+    r.estagios.forEach(function(v,i){h+='<tr><td><input class="mono" inputmode="decimal" aria-label="Estágio" data-e="'+i+'" data-k="e" value="'+esc(v.e)+'"></td><td><input class="mono" inputmode="decimal" aria-label="Pressão" data-e="'+i+'" data-k="p" value="'+esc(v.p)+'"></td><td><input class="mono" inputmode="decimal" aria-label="Leitura" data-e="'+i+'" data-k="l" value="'+esc(v.l)+'"></td></tr>';});
+    h+='</tbody></table><button class="btn ghost" data-act="mais-estagio">+ Mais um estágio</button></div></div>';
+  }
+  h+=quemFez(r)+'<div class="col"><label for="obs">Observação <span class="sub">(opcional)</span></label><textarea id="obs" data-f="obs" placeholder="Ex.: válvula 3 não abriu">'+esc(r.obs)+'</textarea></div>';
+  h+=(r.fotoId?'<div class="row"><img src="'+S.fotos[r.fotoId]+'" alt="Foto do boletim" style="width:72px;height:72px;object-fit:cover;border-radius:8px"><span class="sub grow">Foto do boletim anexada</span></div>':'');
+  return h+'<button class="btn sec" data-act="foto-boletim">'+IC.cam+(r.fotoId?' Trocar foto do boletim':' Anexar foto do boletim')+'</button><button class="btn" data-act="conferir"'+(V.tirante?'':' disabled')+'>Conferir e enviar</button>';
+};
+function campo(lab,k,r){return '<label for="c_'+k+'">'+lab+'</label><input id="c_'+k+'" class="mono" inputmode="decimal" data-d="'+k+'" value="'+esc(r.dados[k]||'')+'">';}
+T.ler=function(){
+  var h=topo('Ler boletim','Fotografe o boletim preenchido')+'<div class="col"><h2>Qual boletim?</h2><div class="seg">';
+  [['calda','Calda'],['protensao','Protensão']].forEach(function(s){h+='<button class="'+(V.tipoBoletim===s[0]?'on':'')+'" data-tb="'+s[0]+'">'+s[1]+'</button>';});
+  h+='</div></div>'+seletor()+'<div class="card col"><p>Na versão real, a IA lê o papel e preenche os campos sozinha. Nesta demonstração, você tira a foto e digita os números para ver o caminho completo.</p></div>';
+  return h+'<button class="btn" data-act="ler-foto"'+(V.tirante?'':' disabled')+'>'+IC.cam+' Fotografar o boletim</button>';
+};
+T.conferir=function(){
+  var r=V.rascunho,h=topo('Confira antes de enviar',nomeServ(r)+' · '+V.tirante+' · Painel '+V.painel,'lancar');
+  if(r.fotoId)h+='<div class="col"><img class="photo" src="'+S.fotos[r.fotoId]+'" alt="Foto do boletim"><span class="tag lock">'+IC.lock+' Foto original guardada, não muda</span></div>';
+  h+='<div class="card"><dl class="kv" style="margin:0">'+resumo(r).map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>';}).join('')+'</dl></div>';
+  return h+'<div class="row"><button class="btn sec" data-go="lancar">Corrigir</button><button class="btn" data-act="enviar">Está certo, enviar</button></div>';
+};
+function nomeServ(r){return {perfuracao:'Perfuração',calda:'Calda',protensao:'Protensão',foto:'Foto',rdo:'RDO'}[r.tipo]||r.tipo;}
+function resumo(r){
+  var a=[['Serviço',nomeServ(r)+(r.tipo==='calda'?' · Fase '+(r.dados.fase||V.fase):'')+(r.dados.teste?' · '+r.dados.teste:'')],['Tirante',(r.tirante||V.tirante)+' · Painel '+(r.painel||V.painel)]];
+  if(r.tipo==='perfuracao'){if(r.dados.prof)a.push(['Profundidade',r.dados.prof+' m']);if(r.dados.incl)a.push(['Inclinação',r.dados.incl+'°']);if(r.dados.diam)a.push(['Diâmetro',r.dados.diam+' mm']);}
+  if(r.tipo==='calda')r.valvulas.filter(function(v){return v.ab||v.inj||v.cm;}).forEach(function(v){a.push(['Válvula '+v.n,'ab. '+(v.ab||'–')+' · inj. '+(v.inj||'–')+' · '+(v.cm||'–')+' cm']);});
+  if(r.tipo==='protensao')r.estagios.filter(function(v){return v.p||v.l;}).forEach(function(v){a.push(['Estágio '+(v.e||'?'),'pressão '+(v.p||'–')+' · leitura '+(v.l||'–')+' mm']);});
+  a.push(['Executou',r.executor],['Encarregado',r.encarregado]);if(r.obs)a.push(['Observação',r.obs]);
+  return a;
+}
+T.enviado=function(){
+  var e=V.ultimo,k=corDe(e.painel,e.tirante),esp=e.status==='esperando';
+  return '<div style="flex:1"></div><div class="col" style="align-items:center;text-align:center;gap:12px">'+(esp?'<div class="big-ok" style="background:#B7791F">':'<div class="big-ok">')+'<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(esp?'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/>':'<path d="M5 12.5l4.5 4.5L19 7.5"/>')+'</svg></div><h1 style="font-size:28px">'+(esp?'Guardado!':'Enviado!')+'</h1><p class="sub" style="font-size:17px;max-width:300px">'+(esp?'Sem sinal agora. Vai sozinho quando a internet voltar.':'A qualidade e o engenheiro já podem ver.')+'</p></div>'+
+  '<div class="card col"><div class="row"><div style="width:44px;height:44px;border-radius:8px;background:'+k.bg+'" aria-hidden="true"></div><div><b style="font-size:17px">'+e.tirante+' · Painel '+e.painel+'</b><div class="sub">No mapa: '+esc(nomeStatus(S.status[stKey(e.painel,e.tirante)]))+'</div></div></div><div class="sub">'+esc(nomeServ(e))+' · '+esc(e.quando)+'</div></div><div style="flex:1"></div>'+
+  '<button class="btn" data-go="'+(e.tipo==='foto'?'foto':'lancar')+'">Lançar outro</button><button class="btn sec" data-go="inicio">Voltar ao início</button>';
+};
+function nomeStatus(s){if(s==='injecao_proc')return 'injeção em processo';return (CORES[s]||CORES.afazer)[2].toLowerCase();}
+T.rdo=function(){
+  var tem=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  var h=topo('Relatório do dia','Fale o que foi feito hoje')+'<div class="card col"><p class="sub">Exemplo: "Painel 2, bainha do T03 e T04, injeção de calda fase 1 no T05, choveu à tarde."</p></div>';
+  h+='<div class="col" style="align-items:center;gap:10px"><button class="mic'+(V.gravando?' rec':'')+'" style="width:84px;height:84px" data-act="gravar" aria-label="'+(V.gravando?'Parar':'Falar')+'">'+IC.mic.replace('width="22" height="22"','width="36" height="36"').replace('currentColor',V.gravando?'#fff':'#0B6B78')+'</button><span class="sub">'+(tem?(V.gravando?'Ouvindo… toque para parar':'Toque e fale'):'Este navegador não ouve. Digite abaixo.')+'</span></div>';
+  h+='<div class="col"><label for="fala">O que você falou</label><textarea id="fala" data-fala="1">'+esc(V.fala)+'</textarea></div>';
+  var rdo=V.fala.trim()?montarRDO(V.fala):null;
+  if(rdo){
+    h+='<div class="card col"><h2>RDO montado</h2><dl class="kv" style="margin:0"><dt>Obra</dt><dd>'+esc(S.obra)+'</dd><dt>Data</dt><dd>'+new Date().toLocaleDateString('pt-BR')+'</dd><dt>Clima</dt><dd>'+esc(rdo.clima)+'</dd><dt>Painel</dt><dd>'+(rdo.painel||'não falado')+'</dd><dt>Serviços</dt><dd>'+(rdo.servicos.length?esc(rdo.servicos.join(', ')):'não entendi')+'</dd><dt>Tirantes</dt><dd>'+(rdo.tirantes.length?rdo.tirantes.join(', '):'não falados')+'</dd></dl>';
+    h+=rdo.fotos.length?'<b style="font-size:15px">'+rdo.fotos.length+' foto(s) de hoje anexadas sozinhas</b><div class="thumbs">'+rdo.fotos.map(function(f){return '<img src="'+S.fotos[f]+'" alt="Foto anexada">';}).join('')+'</div>':'<span class="sub">Nenhuma foto de hoje combina com o que foi falado.</span>';
+    h+='</div><button class="btn" data-act="enviar-rdo">Está certo, enviar RDO</button>';
+  }
+  return h;
+};
+function montarRDO(txt){
+  var t=txt.toLowerCase(),r={servicos:[],tirantes:[],painel:null,clima:S.clima,fotos:[],etapas:[]};
+  var pm=t.match(/painel\s*(\d+)/);if(pm)r.painel=+pm[1];
+  var mapa=[['perfur','Perfuração','perfurado'],['desc','Descida do tirante','descida'],['bainha','Bainha','bainha'],['inje','Injeção de calda','injecao'],['calda','Injeção de calda','injecao'],['protens','Protensão','protendido']];
+  mapa.forEach(function(m){if(t.indexOf(m[0])>=0&&r.servicos.indexOf(m[1])<0){r.servicos.push(m[1]);r.etapas.push(m[2]);}});
+  var re=/\bt\s*0?(\d{1,2})\b/g,m;while((m=re.exec(t))){var c=tcode(+m[1]);if(r.tirantes.indexOf(c)<0)r.tirantes.push(c);}
+  if(/chuv|chov/.test(t))r.clima='Chuvoso';else if(/nublad/.test(t))r.clima='Nublado';else if(/\bsol\b|ensolarad/.test(t))r.clima='Ensolarado';
+  var hoje=new Date().toDateString();
+  S.envios.forEach(function(e){if(e.tipo==='foto'&&new Date(e.ts).toDateString()===hoje&&(!r.etapas.length||r.etapas.indexOf(e.etapa)>=0)&&(!r.tirantes.length||r.tirantes.indexOf(e.tirante)>=0)&&(!r.painel||r.painel===e.painel)&&e.fotoId&&S.fotos[e.fotoId])r.fotos.push(e.fotoId);});
+  return r;
+}
+T.envios=function(){
+  var h=topo('Meus envios',S.envios.length+' no total');
+  if(!S.envios.length)return h+'<div class="card"><p>Nada enviado ainda.</p></div>';
+  h+='<div class="col" style="gap:10px">';
+  S.envios.slice().reverse().forEach(function(e){h+='<button class="act" data-det="'+e.id+'"><div class="grow"><b>'+esc(nomeServ(e))+(e.tirante?' · '+e.tirante+' · P'+e.painel:'')+'</b><span>'+esc(e.quando)+'</span></div><span class="tag '+(e.status==='enviado'?'ok':'wait')+'">'+(e.status==='enviado'?'Enviado':'Esperando sinal')+'</span></button>';});
+  return h+'</div>';
+};
+T.detalhe=function(){
+  var e=S.envios.filter(function(x){return x.id===V.detalhe;})[0];if(!e)return T.envios();
+  var h=topo(nomeServ(e),e.quando,'envios');
+  if(e.fotoId&&S.fotos[e.fotoId])h+='<img class="photo" src="'+S.fotos[e.fotoId]+'" alt="Foto">';
+  if(e.fotos&&e.fotos.length)h+='<div class="thumbs">'+e.fotos.filter(function(f){return S.fotos[f];}).map(function(f){return '<img src="'+S.fotos[f]+'" alt="Foto anexada">';}).join('')+'</div>';
+  h+='<span class="tag lock">'+IC.lock+' Versão original travada</span><div class="card"><dl class="kv" style="margin:0">'+e.resumo.map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>';}).join('')+'</dl></div>';
+  return h+'<p class="sub">Correções depois de enviado são feitas pela qualidade e viram uma nova versão.</p>';
+};
+T.config=function(){
+  var usados=0;try{usados=Math.round((localStorage.getItem(KEY)||'').length/1024);}catch(e){}
+  return topo('Configurações','Só para a demonstração')+'<div class="card col"><div class="row"><div class="grow"><b>Simular sem sinal</b><div class="sub">Para ver como o app guarda e envia depois</div></div><button class="chip'+(S.semSinal?' on':'')+'" data-act="sinal">'+(S.semSinal?'Ligado':'Desligado')+'</button></div></div>'+
+  '<div class="card col"><b>Memória usada</b><span class="sub">'+usados+' KB de uns 5.000 KB do navegador</span><button class="btn sec" data-act="limpar-fotos">Apagar fotos da demonstração</button></div>'+
+  '<div class="card col"><b>Sair</b><span class="sub">Para testar com outra pessoa do zero.</span><button class="btn sec" data-act="reset">Recomeçar a demonstração</button></div>';
+};
+
+/* ---------- fotos ---------- */
+var aposFoto=null;
+function pedirFoto(cb){aposFoto=cb;var i=document.getElementById('cam');i.value='';i.click();}
+document.getElementById('cam').addEventListener('change',function(ev){
+  var f=ev.target.files&&ev.target.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){var img=new Image();img.onload=function(){if(aposFoto)aposFoto(img);};img.src=rd.result;};rd.readAsDataURL(f);
+});
+function carimbar(img,linhas){
+  var max=1024,sc=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+  var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+  if(linhas){var fs=Math.max(14,Math.round(w/34)),bh=fs*1.45*linhas.length+fs;x.fillStyle='rgba(10,20,26,.72)';x.fillRect(0,h-bh,w,bh);x.fillStyle='#fff';x.font='700 '+fs+'px sans-serif';
+  linhas.forEach(function(l,i){x.fillText(l,fs*0.7,h-bh+fs*1.35+i*fs*1.45);});}
+  return c.toDataURL('image/jpeg',0.6);
+}
+function guardarFoto(url){var id='f'+uid();S.fotos[id]=url;return id;}
+
+/* ---------- registrar ---------- */
+function registrar(e){
+  e.id=e.id||uid();e.ts=Date.now();e.quando=agora();e.status=online()?'enviado':'esperando';
+  var k=stKey(e.painel,e.tirante);
+  if(e.tipo==='perfuracao')S.status[k]='perfurado';
+  if(e.tipo==='calda')S.status[k]='injecao_proc';
+  if(e.tipo==='protensao')S.status[k]='protendido';
+  if(e.tipo==='foto'&&e.etapa)S.status[k]=e.etapa==='injecao'?'injecao_proc':e.etapa;
+  S.envios.push(e);
+  if(!save()){S.envios.pop();return false;}
+  vib();V.ultimo=e;return true;
+}
+function sincronizar(){if(!online())return;var n=0;S.envios.forEach(function(e){if(e.status==='esperando'){e.status='enviado';n++;}});if(n){save();toast(n+(n>1?' envios saíram':' envio saiu')+' agora que o sinal voltou.');render();}}
+window.addEventListener('online',sincronizar);
+
+/* ---------- eventos ---------- */
+function ir(t){V.tela=t;if(t==='lancar'&&!V.rascunho)V.rascunho=novoRascunho(V.servico);render();window.scrollTo(0,0);}
+document.getElementById('app').addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.go){if(d.go==='rdo'){V.fala='';}ir(d.go);return;}
+  if(d.key){if(d.key==='del')V.pin=V.pin.slice(0,-1);else if(V.pin.length<4)V.pin+=d.key;
+    if(V.pin.length===4){if(V.tela==='pin-criar'){S.user.pin=V.pin;S.logged=true;save();V.pin='';vib();ir('inicio');return;}
+      if(S.user.pin===V.pin){V.pin='';ir('inicio');return;}toast('PIN errado. Tente de novo.');V.pin='';}
+    render();return;}
+  if(d.painel){V.painel=+d.painel;V.tirante=null;render();return;}
+  if(d.tir){V.tirante=d.tir;render();return;}
+  if(d.etapa){V.etapaFoto=d.etapa;render();return;}
+  if(d.clima){S.clima=d.clima;save();render();return;}
+  if(d.serv){V.servico=d.serv;V.rascunho=novoRascunho(d.serv);render();return;}
+  if(d.fase){V.fase=+d.fase;render();return;}
+  if(d.teste){V.rascunho.dados.teste=d.teste;render();return;}
+  if(d.tb){V.tipoBoletim=d.tb;render();return;}
+  if(d.det){V.detalhe=d.det;ir('detalhe');return;}
+  var a=d.act;
+  if(a==='codigo'){var c=document.getElementById('cpf').value.replace(/\D/g,'');if(c.length!==11){toast('Confira o CPF: são 11 números.');return;}toast('Código enviado. Na demonstração use 123456.');return;}
+  if(a==='continuar'){var nome=document.getElementById('nome').value.trim(),cpf=document.getElementById('cpf').value.replace(/\D/g,''),cod=document.getElementById('cod').value.trim();
+    if(!nome){toast('Escreva seu nome.');return;}if(cpf.length!==11){toast('Confira o CPF: são 11 números.');return;}if(cod!=='123456'){toast('Código errado. Na demonstração é 123456.');return;}
+    S.user={nome:nome,funcao:document.getElementById('func').value,cpfFim:cpf.slice(-2),pin:null};save();V.pin='';ir('pin-criar');return;}
+  if(a==='esqueci'){toast('Na versão real, o código chega de novo no celular. Aqui, use Recomeçar.');S.user=null;S.logged=false;save();ir('acesso');return;}
+  if(a==='tirar-foto'){pedirFoto(function(img){
+    var et=ETAPAS.filter(function(e){return e[0]===V.etapaFoto;})[0][1];
+    var url=carimbar(img,[S.empresa+' · '+S.obra,'Painel '+V.painel+' · '+V.tirante+' · '+et,agora()+' · '+S.clima]);
+    var id=guardarFoto(url);if(registrar({tipo:'foto',etapa:V.etapaFoto,painel:V.painel,tirante:V.tirante,fotoId:id,resumo:[['Etapa',et],['Tirante',V.tirante+' · Painel '+V.painel],['Clima',S.clima],['Quem tirou',S.user.nome]]}))ir('enviado');else{delete S.fotos[id];}});return;}
+  if(a==='mais-valvula'){lerCampos();V.rascunho.valvulas.push({n:String(V.rascunho.valvulas.length+1),ab:'',inj:'',cm:''});render();return;}
+  if(a==='mais-estagio'){lerCampos();V.rascunho.estagios.push({e:'',p:'',l:''});render();return;}
+  if(a==='foto-boletim'){lerCampos();pedirFoto(function(img){V.rascunho.fotoId=guardarFoto(carimbar(img,null));render();});return;}
+  if(a==='ler-foto'){pedirFoto(function(img){V.servico=V.tipoBoletim;V.rascunho=novoRascunho(V.tipoBoletim);V.rascunho.fotoId=guardarFoto(carimbar(img,null));toast('Foto guardada. Agora digite os números do papel.');ir('lancar');});return;}
+  if(a==='conferir'){lerCampos();if(V.servico==='calda')V.rascunho.dados.fase=V.fase;ir('conferir');return;}
+  if(a==='enviar'){var r=V.rascunho;r.painel=V.painel;r.tirante=V.tirante;r.resumo=resumo(r);if(registrar(r)){V.rascunho=null;ir('enviado');}return;}
+  if(a==='gravar'){gravar();return;}
+  if(a==='enviar-rdo'){var rd=montarRDO(V.fala);var e={tipo:'rdo',painel:rd.painel||V.painel,tirante:rd.tirantes[0]||null,fotos:rd.fotos,texto:V.fala,resumo:[['Obra',S.obra],['Clima',rd.clima],['Painel',rd.painel||'–'],['Serviços',rd.servicos.join(', ')||'–'],['Tirantes',rd.tirantes.join(', ')||'–'],['Fotos anexadas',String(rd.fotos.length)],['Falado',V.fala]]};
+    e.id=uid();e.ts=Date.now();e.quando=agora();e.status=online()?'enviado':'esperando';S.envios.push(e);if(save()){vib();V.fala='';toast(e.status==='enviado'?'RDO enviado.':'RDO guardado. Vai quando o sinal voltar.');ir('envios');}return;}
+  if(a==='sinal'){S.semSinal=!S.semSinal;save();if(!S.semSinal)sincronizar();render();return;}
+  if(a==='limpar-fotos'){if(confirmar('Apagar as fotos desta demonstração?')){S.fotos={};save();render();}return;}
+  if(a==='reset'){if(confirmar('Recomeçar a demonstração do zero?')){try{localStorage.removeItem(KEY);}catch(e){}S=load();V.tela='acesso';V.pin='';V.rascunho=null;V.tirante=null;render();}return;}
+});
+function confirmar(m){try{return window.confirm(m);}catch(e){return true;}}
+document.getElementById('app').addEventListener('input',function(ev){
+  var t=ev.target;if(t.dataset.fala){V.fala=t.value;return;}
+  if(t.id==='cpf'){var v=t.value.replace(/\D/g,'').slice(0,11);t.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');}
+});
+document.getElementById('app').addEventListener('change',function(ev){if(ev.target.dataset.fala){render();}});
+function lerCampos(){var r=V.rascunho;if(!r)return;
+  document.querySelectorAll('[data-v]').forEach(function(i){r.valvulas[+i.dataset.v][i.dataset.k]=i.value.trim();});
+  document.querySelectorAll('[data-e]').forEach(function(i){r.estagios[+i.dataset.e][i.dataset.k]=i.value.trim();});
+  document.querySelectorAll('[data-d]').forEach(function(i){r.dados[i.dataset.d]=i.value.trim();});
+  document.querySelectorAll('[data-f]').forEach(function(i){r[i.dataset.f]=i.value;});
+}
+var rec=null;
+function gravar(){
+  var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Este navegador não ouve. Digite no campo.');return;}
+  if(V.gravando&&rec){rec.stop();return;}
+  rec=new R();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;var base=V.fala?V.fala+' ':'';
+  rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';V.fala=(base+s).trim();};
+  rec.onend=function(){V.gravando=false;render();};rec.onerror=function(){V.gravando=false;toast('Não deu para ouvir. Tente de novo ou digite.');render();};
+  V.gravando=true;render();try{rec.start();}catch(e){V.gravando=false;render();}
+}
+
+/* ---------- desenhar ---------- */
+function render(){
+  if(V.tela==='enviado'&&!V.ultimo)V.tela='inicio';
+  if(['acesso','pin-criar'].indexOf(V.tela)<0&&!S.user)V.tela='acesso';
+  if(V.tela==='pin-criar'&&!S.user)V.tela='acesso';
+  var f=T[V.tela]||T.inicio;document.getElementById('app').innerHTML=f();
+}
+if(S.user&&S.user.pin)V.tela='pin-entrar';else if(S.user)V.tela='pin-criar';
+render();sincronizar();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('campo-sw.js').catch(function(){});}catch(e){}}
+})();
+</script>
+</body>
+</html>
