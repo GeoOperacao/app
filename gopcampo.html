@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B6B78">
+<title>GeoOperação Campo</title>
+<link rel="manifest" href="gopcampo.json">
+<link rel="icon" href="geocampo-icone.svg">
+<style>
+html,body{margin:0;height:100%;background:#0F1A20;color:#EEF3F5;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.c{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center}
+.c img{width:96px;height:96px;border-radius:22px}
+.b{width:36px;height:36px;border:4px solid #17262E;border-top-color:#4FC3D1;border-radius:50%;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+a{color:#4FC3D1}
+</style>
+</head>
+<body>
+<div class="c" id="tela">
+  <img src="geocampo-icone.svg" alt="">
+  <div style="font-size:20px;font-weight:700">GeoOperação Campo</div>
+  <div class="b" role="status" aria-label="Abrindo"></div>
+  <div id="msg" style="font-size:14px;color:#C9D6DC">Abrindo a versão mais nova…</div>
+</div>
+<script>
+/* Porta de entrada instalável do GeoOperação.
+   Acha o arquivo geooperacao-vN.html de maior número e abre ele aqui dentro,
+   mantendo a ficha de app (manifest) desta página. Não altera nenhum arquivo do app. */
+(function(){
+  var KEY='gopcampo_ultima_versao';
+  var REPO='https://api.github.com/repos/GeoOperacao/app/contents/';
+  function nome(n){return 'geocampo-v'+n+'.html';}
+  function lembrada(){try{return parseInt(localStorage.getItem(KEY),10)||0;}catch(e){return 0;}}
+  function guarda(n){try{localStorage.setItem(KEY,String(n));}catch(e){}}
+  function existe(n){return fetch(nome(n),{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok;}).catch(function(){return false;});}
+  function pelaLista(){
+    return fetch(REPO,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(lista){
+      var max=0;lista.forEach(function(f){var m=/^geocampo-v(\d+)\.html$/.exec(f.name||'');if(m)max=Math.max(max,+m[1]);});
+      if(!max)throw 0;return max;});
+  }
+  function procurando(){
+    var n=lembrada()||2;
+    return existe(n).then(function(ok){
+      if(!ok){ // a lembrada sumiu: procura para baixo
+        var k=n;function desce(){k--;if(k<1)return 0;return existe(k).then(function(o){return o?k:desce();});}
+        return desce();
+      }
+      function sobe(m,t){if(t>40)return m;return existe(m+1).then(function(o){return o?sobe(m+1,t+1):m;});}
+      return sobe(n,0);
+    });
+  }
+  function abre(n){
+    return fetch(nome(n),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).catch(function(){
+      return fetch(nome(n)).then(function(r){if(!r.ok)throw 0;return r.text();}); // sem internet: cópia guardada
+    }).then(function(html){
+      guarda(n);
+      var extra='<link rel="manifest" href="gopcampo.json"><meta name="theme-color" content="#0B6B78">';
+      html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(h){return h+extra;}):extra+html;
+      document.open();document.write(html);document.close();
+    });
+  }
+  function erro(){
+    document.getElementById('msg').innerHTML='Não foi possível abrir agora. Confira a internet e <a href="gopcampo.html">tente de novo</a>.';
+    var b=document.querySelector('.b');if(b)b.remove();
+  }
+  pelaLista().catch(procurando).then(function(n){if(!n)throw 0;return abre(n);}).catch(function(){
+    var n=lembrada();if(n)return abre(n).catch(erro);erro();
+  });
+  if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('campo-sw.js').catch(function(){});}catch(e){}}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"name": "GeoOperação Segurança", "short_name": "GOpSegurança", "id": "geoseguranca", "start_url": "gopseguranca.html", "scope": "./gopseguranca", "display": "standalone", "background_color": "#EEF3F5", "theme_color": "#0B6B78", "lang": "pt-BR", "icons": [{"src": "seguranca-icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
